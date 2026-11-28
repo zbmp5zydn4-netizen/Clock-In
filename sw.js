@@ -1,5 +1,5 @@
 /* Hält die App offline startbar: erst das Netz fragen, sonst die letzte gespeicherte Fassung nehmen. */
-const CACHE = 'zeiterfassung-2';
+const CACHE = 'zeiterfassung-3';
 const SHELL = ['./', 'index.html', 'app.css', 'config.js', 'vendor/supabase.js', 'js/remote.js', 'js/logic.js', 'js/app.js', 'icon.svg', 'manifest.webmanifest'];
 
 self.addEventListener('install', (e) => {

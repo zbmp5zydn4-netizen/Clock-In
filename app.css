@@ -212,3 +212,9 @@ code { font: 0.82rem var(--mono); background: var(--sunken); padding: 1px 5px; b
 .schritte { margin: 0; padding-left: 1.3em; display: flex; flex-direction: column; gap: 10px; font-size: 0.95rem; }
 .kopier { display: flex; gap: 6px; margin: 6px 0 2px; }
 .kopier input { flex: 1 1 auto; min-width: 0; border: 1px solid var(--line); background: var(--sunken); border-radius: 8px; padding: 6px 8px; font: 0.8rem var(--mono); }
+
+/* ---------- Adresssuche ---------- */
+.treffer { display: flex; flex-direction: column; gap: 6px; font-size: 0.9rem; color: var(--muted); }
+.treffer .btn { text-align: left; font-weight: 500; color: var(--ink); min-height: 0; overflow-wrap: anywhere; }
+.feld .kopier { margin: 0; }
+.feld .kopier input { background: var(--surface); font: inherit; padding: 9px 10px; min-height: 42px; }

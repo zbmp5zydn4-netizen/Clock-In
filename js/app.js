@@ -785,10 +785,12 @@
     var p = [st.pausen[0] || { ab: '', min: '' }, st.pausen[1] || { ab: '', min: '' }];
     var h = '<section class="karte block"><h2>Arbeitsort</h2>';
     h += '<label class="feld"><span>Name</span><input type="text" id="o-name" data-ort="name" value="' + esc(o.name) + '" placeholder="z. B. Büro" maxlength="40"></label>';
+    h += '<label class="feld"><span>Adresse suchen</span><span class="kopier"><input type="search" id="o-adresse" enterkeyhint="search" autocomplete="off" placeholder="z. B. Musterstraße 12, Köln"><button type="button" class="btn" data-act="ort-suchen">Suchen</button></span></label>';
+    h += '<div id="o-treffer" class="treffer" hidden></div>';
     h += '<div class="reihe"><button type="button" class="btn" data-act="ort-hier">Ich bin gerade dort – Standort übernehmen</button></div>';
     h += '<div class="zeitraum"><label class="feld"><span>Breitengrad</span><input type="text" inputmode="decimal" id="o-lat" data-ort="lat" value="' + esc(o.lat) + '" placeholder="52,5200"></label><label class="feld"><span>Längengrad</span><input type="text" inputmode="decimal" id="o-lon" data-ort="lon" value="' + esc(o.lon) + '" placeholder="13,4050"></label></div>';
     h += '<label class="feld"><span>Umkreis in Metern</span><input type="number" id="o-radius" data-ort="radius" min="30" max="2000" step="10" value="' + esc(o.radius) + '"></label>';
-    h += '<p class="hinweis" id="ort-status">' + (st.ort ? 'Gespeichert. Im Gebäude ist der Standort oft ungenau, 100 bis 200 Meter Umkreis sind ein guter Wert.' : 'Noch kein Arbeitsort gespeichert. Die Koordinaten findest du auch in jeder Karten-App.') + '</p>';
+    h += '<p class="hinweis" id="ort-status">' + (st.ort ? 'Gespeichert. Im Gebäude ist der Standort oft ungenau, 100 bis 200 Meter Umkreis sind ein guter Wert.' : 'Noch kein Arbeitsort gespeichert. Such die Adresse oder übernimm deinen Standort.') + '</p>';
     if (st.ort) h += '<div class="reihe"><button type="button" class="btn btn-klein btn-gefahr" data-act="ort-weg">Arbeitsort entfernen</button></div>';
     h += '</section>';
 
@@ -1000,6 +1002,38 @@
     if (!war) render();
   }
 
+  /** Sucht eine Adresse über OpenStreetMap und zeigt die Treffer zur Auswahl. */
+  function adresseSuchen() {
+    var q = document.getElementById('o-adresse').value.trim();
+    var box = document.getElementById('o-treffer');
+    function sag(text) {
+      box.textContent = text;
+      box.hidden = false;
+    }
+    if (q.length < 3) return sag('Bitte Straße und Ort eingeben.');
+    sag('Suche …');
+    fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&accept-language=de&q=' + encodeURIComponent(q))
+      .then(function (r) {
+        if (!r.ok) throw new Error('status');
+        return r.json();
+      })
+      .then(function (liste) {
+        liste = (liste || []).filter(function (t) {
+          return isFinite(parseFloat(t.lat)) && isFinite(parseFloat(t.lon));
+        });
+        if (!liste.length) return sag('Nichts gefunden. Versuch es mit Straße, Hausnummer und Ort.');
+        box.innerHTML = liste
+          .map(function (t) {
+            return '<button type="button" class="btn" data-act="ort-treffer" data-lat="' + parseFloat(t.lat).toFixed(6) + '" data-lon="' + parseFloat(t.lon).toFixed(6) + '">' + esc(t.display_name) + '</button>';
+          })
+          .join('');
+        box.hidden = false;
+      })
+      .catch(function () {
+        sag(inClaude ? 'Die Adresssuche geht in der Claude-Ansicht nicht. Trag die Koordinaten von Hand ein.' : 'Die Adresssuche ist gerade nicht erreichbar. Bitte prüfe das Internet oder versuch es später.');
+      });
+  }
+
   function onChange(ev) {
     var t = ev.target;
     if (t.dataset.ui) {
@@ -1182,6 +1216,19 @@
           toast('Das ging gerade nicht. Bitte später noch einmal.');
         }
       );
+    } else if (act === 'ort-suchen') {
+      adresseSuchen();
+    } else if (act === 'ort-treffer') {
+      document.getElementById('o-lat').value = b.dataset.lat;
+      document.getElementById('o-lon').value = b.dataset.lon;
+      var nameFeld = document.getElementById('o-name');
+      if (!nameFeld.value.trim()) nameFeld.value = 'Arbeit';
+      var gewaehlt = b.textContent;
+      ortLesen();
+      var info = document.getElementById('ort-status');
+      if (info) info.textContent = 'Gespeichert: ' + gewaehlt;
+      var liste = document.getElementById('o-treffer');
+      if (liste) liste.hidden = true;
     } else if (act === 'ort-weg') {
       if (!b.dataset.sicher) {
         b.dataset.sicher = '1';
@@ -1236,6 +1283,12 @@
     if (ev.target.id !== 'e-form') return;
     ev.preventDefault();
     eintragSpeichern(ev.target);
+  });
+  document.addEventListener('keydown', function (ev) {
+    if (ev.key === 'Enter' && ev.target.id === 'o-adresse') {
+      ev.preventDefault();
+      adresseSuchen();
+    }
   });
   document.addEventListener('visibilitychange', function () {
     if (!document.hidden) {

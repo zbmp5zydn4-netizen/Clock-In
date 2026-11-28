@@ -145,6 +145,20 @@ window.ZE_REMOTE = (function () {
     if (process.env.SHOTS) await A.screenshot({ path: path.join(process.env.SHOTS, 'kurzbefehle.png'), fullPage: true });
   });
 
+  await step('Arbeitsort per Adresssuche festlegen', async () => {
+    await A.route('https://nominatim.openstreetmap.org/**', (r) => {
+      assert.ok(decodeURIComponent(r.request().url()).includes('q=Domkloster 4, Köln'));
+      r.fulfill({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify([{ lat: '50.9412784', lon: '6.9582814', display_name: 'Kölner Dom, 4, Domkloster, Köln <b>' }]) });
+    });
+    await A.locator('#o-adresse').fill('Domkloster 4, Köln');
+    await A.locator('#o-adresse').press('Enter');
+    await A.getByRole('button', { name: /Kölner Dom/ }).click();
+    await A.getByText('Gespeichert: Kölner Dom').waitFor();
+    assert.equal(await A.locator('#o-lat').inputValue(), '50.941278');
+    await A.waitForTimeout(2000);
+    assert.deepEqual(daten('ich@example.com').settings.ort, { name: 'Arbeit', lat: 50.941278, lon: 6.958281, radius: 100 });
+  });
+
   await step('Einstempeln landet auf dem Server und auf dem zweiten Gerät', async () => {
     await A.tab('heute');
     await A.getByRole('button', { name: 'Einstempeln' }).click();
