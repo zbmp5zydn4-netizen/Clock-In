@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Zeiterfassung</title>
+<title>Clock-In</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="description" content="Arbeitszeit automatisch am Arbeitsort erfassen, Pausen abziehen, Krankheitstage führen und als CSV exportieren.">
 <meta name="theme-color" content="#0b6e5a">
@@ -11,12 +11,12 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon.svg">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="app.css?v=4">
 </head>
 <body>
 <div class="app">
   <header class="kopf">
-    <h1>Zeiterfassung</h1>
+    <h1>Clock-In</h1>
     <span class="sync" id="sync"></span>
   </header>
   <main id="view"><noscript>Die Zeiterfassung braucht JavaScript.</noscript></main>
@@ -29,10 +29,10 @@
 </nav>
 <dialog id="dlg" class="dlg"></dialog>
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
-<script src="config.js"></script>
-<script src="vendor/supabase.js"></script>
-<script src="js/remote.js"></script>
-<script src="js/logic.js"></script>
-<script src="js/app.js"></script>
+<script src="config.js?v=4"></script>
+<script src="vendor/supabase.js?v=4"></script>
+<script src="js/remote.js?v=4"></script>
+<script src="js/logic.js?v=4"></script>
+<script src="js/app.js?v=4"></script>
 </body>
 </html>

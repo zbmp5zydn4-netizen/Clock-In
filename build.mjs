@@ -19,7 +19,7 @@ const html = read('index.html');
 
 const body = html.slice(html.indexOf('<body>') + 6, html.indexOf('</body>'));
 const fonts = html.match(/<link rel="stylesheet" href="https:\/\/fonts[^>]+>/)[0];
-const scripts = [...body.matchAll(/<script src="([^"]+)"><\/script>/g)].map((m) => m[1]).filter((f) => !/^(config\.js|vendor\/|js\/remote\.js)/.test(f)).map((f) => read(f).replace(/<\/script/gi, '<\\/script'));
+const scripts = [...body.matchAll(/<script src="([^"?]+)(?:\?[^"]*)?"><\/script>/g)].map((m) => m[1]).filter((f) => !/^(config\.js|vendor\/|js\/remote\.js)/.test(f)).map((f) => read(f).replace(/<\/script/gi, '<\\/script'));
 const markup = body.replace(/<script src="[^"]+"><\/script>\s*/g, '').trim();
 const css = read('app.css').replace(/<\/style/gi, '<\\/style');
 

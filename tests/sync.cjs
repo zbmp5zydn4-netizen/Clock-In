@@ -98,8 +98,8 @@ window.ZE_REMOTE = (function () {
   const errors = [];
   async function geraet(vorher) {
     const ctx = await browser.newContext({ viewport: { width: 400, height: 860 }, locale: 'de-DE', timezoneId: 'Europe/Berlin', serviceWorkers: 'block' });
-    await ctx.route('**/config.js', (r) => r.fulfill({ contentType: 'text/javascript', body: 'window.ZE_CONFIG = {};' }));
-    await ctx.route('**/js/remote.js', (r) => r.fulfill({ contentType: 'text/javascript', body: MOCK }));
+    await ctx.route('**/config.js*', (r) => r.fulfill({ contentType: 'text/javascript', body: 'window.ZE_CONFIG = {};' }));
+    await ctx.route('**/js/remote.js*', (r) => r.fulfill({ contentType: 'text/javascript', body: MOCK }));
     await ctx.exposeBinding('__srv', (_s, op, args) => {
       if (srv.offline) throw new Error('OFFLINE');
       return ops[op](...args);

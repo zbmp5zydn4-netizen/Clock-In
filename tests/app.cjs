@@ -23,7 +23,7 @@ const SHOT = process.env.SHOTS;
   const browser = await chromium.launch();
   const ctx = await browser.newContext({ viewport: { width: 400, height: 860 }, locale: 'de-DE', timezoneId: 'Europe/Berlin', permissions: ['geolocation'], geolocation: BUERO, serviceWorkers: 'block', acceptDownloads: true });
   // Diese Tests prüfen die App ohne Konto
-  await ctx.route('**/config.js', (r) => r.fulfill({ contentType: 'text/javascript', body: 'window.ZE_CONFIG = {};' }));
+  await ctx.route('**/config.js*', (r) => r.fulfill({ contentType: 'text/javascript', body: 'window.ZE_CONFIG = {};' }));
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));

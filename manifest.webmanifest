@@ -1,6 +1,6 @@
 {
-  "name": "Zeiterfassung",
-  "short_name": "Zeiterfassung",
+  "name": "Clock-In",
+  "short_name": "Clock-In",
   "lang": "de",
   "start_url": "./",
   "scope": "./",

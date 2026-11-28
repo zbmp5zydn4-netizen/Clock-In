@@ -10,6 +10,8 @@
   var inClaude = !!(window.claude && typeof window.claude.use === 'function');
   var remote = inClaude ? null : window.ZE_REMOTE || null;
   var SNAP = 'zeiterfassung.sync.v1';
+  var VERSION = 4;
+  var APP_URL = 'https://zbmp5zydn4-netizen.github.io/Clock-In/';
 
   var state = load();
   var ui = { tab: 'heute', bereich: 'woche', von: '', bis: '', offen: '', ortWahl: 'Arbeit', krankVon: '', krankBis: '', ohneWe: true };
@@ -779,11 +781,38 @@
     return h;
   }
 
+  /** Anleitung für die iPhone-Automation; steht in den Einstellungen ganz oben. */
+  function kurzbefehlKarte() {
+    if (!sync.on) return '';
+    var h = '';
+    var tok = sync.snap.token;
+    h += '<section class="karte block"><h2>Von allein stempeln mit Kurzbefehlen</h2>';
+    h += '<p class="hinweis">Das iPhone merkt selbst, wann du am Arbeitsort ankommst und gehst, und meldet das im Hintergrund. Die App muss dafür nicht offen sein. Einmal einrichten:</p>';
+    if (!tok) h += '<p class="hinweis">Dein Schlüssel wird gerade angelegt. Öffne diese Seite gleich noch einmal.</p>';
+    else {
+      h += '<ol class="schritte">';
+      h += '<li>App <b>Kurzbefehle</b> öffnen, unten <b>Automation</b>, dann <b>+</b>.</li>';
+      h += '<li><b>Ankunft</b> wählen, deinen Arbeitsort einstellen, <b>Sofort ausführen</b> anhaken, weiter.</li>';
+      h += '<li><b>Neue leere Automation</b>, Aktion <b>Inhalte von URL abrufen</b> hinzufügen.</li>';
+      h += '<li>Als URL einfügen:' + kopierfeld('k-url', remote.stampUrl) + '</li>';
+      h += '<li>Auf den Pfeil neben der URL tippen. <b>Methode: POST</b>.</li>';
+      h += '<li>Unter <b>Header</b> einen neuen Header anlegen. Schlüssel: <code>apikey</code>, Wert:' + kopierfeld('k-key', remote.apiKey) + '</li>';
+      h += '<li><b>Anfragetext: JSON</b>, zwei Textfelder anlegen. Erstes Feld, Schlüssel <code>token</code>, Wert:' + kopierfeld('k-tok', tok) + 'Zweites Feld, Schlüssel <code>aktion</code>, Wert <code>kommen</code>.</li>';
+      h += '<li>Fertig. Dann dasselbe noch einmal mit <b>Verlassen</b> statt Ankunft und <code>gehen</code> statt kommen.</li>';
+      h += '</ol>';
+      h += '<p class="hinweis">Zum Ausprobieren in der Automation unten rechts auf ▶ tippen: In der Antwort steht „Eingestempelt“, und der Eintrag erscheint hier unter „Heute“. Den Schlüssel gib niemandem; damit lässt sich in deinem Namen stempeln (aber nichts lesen).</p>';
+      h += '<div class="reihe"><button type="button" class="btn btn-klein btn-gefahr" data-act="token-neu">Neuen Schlüssel erzeugen</button></div>';
+    }
+    h += '</section>';
+    return h;
+  }
+
   function viewEinstellungen() {
     var st = state.settings;
     var o = st.ort || { name: '', lat: '', lon: '', radius: 100 };
     var p = [st.pausen[0] || { ab: '', min: '' }, st.pausen[1] || { ab: '', min: '' }];
-    var h = '<section class="karte block"><h2>Arbeitsort</h2>';
+    var h = kurzbefehlKarte();
+    h += '<section class="karte block"><h2>Arbeitsort</h2>';
     h += '<label class="feld"><span>Name</span><input type="text" id="o-name" data-ort="name" value="' + esc(o.name) + '" placeholder="z. B. Büro" maxlength="40"></label>';
     h += '<label class="feld"><span>Adresse suchen</span><span class="kopier"><input type="search" id="o-adresse" enterkeyhint="search" autocomplete="off" placeholder="z. B. Musterstraße 12, Köln"><button type="button" class="btn" data-act="ort-suchen">Suchen</button></span></label>';
     h += '<div id="o-treffer" class="treffer" hidden></div>';
@@ -798,7 +827,7 @@
     h += '<label class="check"><input type="checkbox" id="s-auto" data-set="auto"' + (st.auto ? ' checked' : '') + '><span>Am Arbeitsort von allein ein- und ausstempeln</span></label>';
     h += '<div class="zeitraum"><label class="feld"><span>Einstempeln nach … Minuten am Ort</span><input type="number" id="s-start" data-set="startNach" min="0" max="60" value="' + st.startNach + '"></label><label class="feld"><span>Ausstempeln nach … Minuten weg</span><input type="number" id="s-stopp" data-set="stoppNach" min="0" max="60" value="' + st.stoppNach + '"></label></div>';
     h += '<p class="hinweis">Die Wartezeit verhindert Fehlstarts, wenn du nur vorbeifährst. Gezählt wird trotzdem ab dem Moment der Ankunft und bis zum Moment des Gehens.</p>';
-    h += '<p class="hinweis"><b>Wichtig:</b> Diese Automatik arbeitet nur, solange die App geöffnet ist. ' + (sync.on ? 'Damit es auch bei geschlossener App klappt, richte unten die Kurzbefehle ein. Nutzt du die Kurzbefehle, kannst du diese Automatik hier ausschalten.' : 'Lass sie bei der Arbeit offen oder öffne sie beim Kommen und Gehen. Zeiten lassen sich jederzeit nachbessern.') + '</p>';
+    h += '<p class="hinweis"><b>Wichtig:</b> Diese Automatik arbeitet nur, solange die App geöffnet ist. ' + (sync.on ? 'Damit es auch bei geschlossener App klappt, richte oben die Kurzbefehle ein. Nutzt du die Kurzbefehle, kannst du diese Automatik hier ausschalten.' : 'Lass sie bei der Arbeit offen oder öffne sie beim Kommen und Gehen. Zeiten lassen sich jederzeit nachbessern.') + '</p>';
     h += '</section>';
 
     h += '<section class="karte block"><h2>Pause</h2>';
@@ -813,25 +842,6 @@
     h += '<div class="reihe"><button type="button" class="btn" data-act="sichern">Sicherung speichern</button><label class="btn" style="display:inline-flex;align-items:center">Sicherung einlesen<input type="file" id="s-datei" accept=".json,application/json" hidden></label></div></section>';
 
     if (sync.on) {
-      var tok = sync.snap.token;
-      h += '<section class="karte block"><h2>Von allein stempeln mit Kurzbefehlen</h2>';
-      h += '<p class="hinweis">Das iPhone merkt selbst, wann du am Arbeitsort ankommst und gehst, und meldet das im Hintergrund. Die App muss dafür nicht offen sein. Einmal einrichten:</p>';
-      if (!tok) h += '<p class="hinweis">Dein Schlüssel wird gerade angelegt. Öffne diese Seite gleich noch einmal.</p>';
-      else {
-        h += '<ol class="schritte">';
-        h += '<li>App <b>Kurzbefehle</b> öffnen, unten <b>Automation</b>, dann <b>+</b>.</li>';
-        h += '<li><b>Ankunft</b> wählen, deinen Arbeitsort einstellen, <b>Sofort ausführen</b> anhaken, weiter.</li>';
-        h += '<li><b>Neue leere Automation</b>, Aktion <b>Inhalte von URL abrufen</b> hinzufügen.</li>';
-        h += '<li>Als URL einfügen:' + kopierfeld('k-url', remote.stampUrl) + '</li>';
-        h += '<li>Auf den Pfeil neben der URL tippen. <b>Methode: POST</b>.</li>';
-        h += '<li>Unter <b>Header</b> einen neuen Header anlegen. Schlüssel: <code>apikey</code>, Wert:' + kopierfeld('k-key', remote.apiKey) + '</li>';
-        h += '<li><b>Anfragetext: JSON</b>, zwei Textfelder anlegen. Erstes Feld, Schlüssel <code>token</code>, Wert:' + kopierfeld('k-tok', tok) + 'Zweites Feld, Schlüssel <code>aktion</code>, Wert <code>kommen</code>.</li>';
-        h += '<li>Fertig. Dann dasselbe noch einmal mit <b>Verlassen</b> statt Ankunft und <code>gehen</code> statt kommen.</li>';
-        h += '</ol>';
-        h += '<p class="hinweis">Zum Ausprobieren in der Automation unten rechts auf ▶ tippen: In der Antwort steht „Eingestempelt“, und der Eintrag erscheint hier unter „Heute“. Den Schlüssel gib niemandem; damit lässt sich in deinem Namen stempeln (aber nichts lesen).</p>';
-        h += '<div class="reihe"><button type="button" class="btn btn-klein btn-gefahr" data-act="token-neu">Neuen Schlüssel erzeugen</button></div>';
-      }
-      h += '</section>';
       h += '<section class="karte block"><h2>Konto</h2><p class="hinweis">Angemeldet als <b>' + esc(sync.user.email) + '</b>. Deine Zeiten liegen in deinem Konto und zusätzlich auf diesem Gerät.</p>';
       h += '<div class="reihe"><button type="button" class="btn" data-act="abmelden">Abmelden</button></div></section>';
     } else if (!inClaude) {
@@ -840,6 +850,7 @@
       h += '<p class="hinweis">Kurzbefehle (iPhone) oder Apps wie MacroDroid (Android) können beim Ankommen und Verlassen eines Ortes eine Adresse öffnen, auch wenn diese App zu ist. Diese beiden Adressen stempeln:</p>';
       h += '<p><code>' + esc(base) + '?aktion=kommen</code></p><p><code>' + esc(base) + '?aktion=gehen</code></p></section>';
     }
+    h += '<p class="hinweis" style="text-align:center">Clock-In · Fassung ' + VERSION + '</p>';
     return h;
   }
 
@@ -896,7 +907,8 @@
       return;
     }
     var views = { heute: viewHeute, uebersicht: viewUebersicht, krank: viewKrank, einstellungen: viewEinstellungen };
-    $view.innerHTML = views[ui.tab]();
+    var vorab = inClaude ? '<div class="ortzeile warn"><span><b>Das ist die alte Fassung ohne Konto.</b> Die richtige App mit Anmeldung, Adresssuche und Kurzbefehlen läuft hier: <a href="' + APP_URL + '">' + APP_URL + '</a></span></div>' : '';
+    $view.innerHTML = vorab + views[ui.tab]();
     Array.prototype.forEach.call(document.querySelectorAll('#tabs button'), function (b) {
       if (b.dataset.tab === ui.tab) b.setAttribute('aria-current', 'page');
       else b.removeAttribute('aria-current');
