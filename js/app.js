@@ -10,7 +10,7 @@
   var inClaude = !!(window.claude && typeof window.claude.use === 'function');
   var remote = inClaude ? null : window.ZE_REMOTE || null;
   var SNAP = 'zeiterfassung.sync.v1';
-  var VERSION = 4;
+  var VERSION = 5;
   var APP_URL = 'https://zbmp5zydn4-netizen.github.io/Clock-In/';
 
   var state = load();
@@ -790,17 +790,17 @@
     h += '<p class="hinweis">Das iPhone merkt selbst, wann du am Arbeitsort ankommst und gehst, und meldet das im Hintergrund. Die App muss dafür nicht offen sein. Einmal einrichten:</p>';
     if (!tok) h += '<p class="hinweis">Dein Schlüssel wird gerade angelegt. Öffne diese Seite gleich noch einmal.</p>';
     else {
+      var ziel = remote.stampUrl + '?apikey=' + encodeURIComponent(remote.apiKey);
       h += '<ol class="schritte">';
-      h += '<li>App <b>Kurzbefehle</b> öffnen, unten <b>Automation</b>, dann <b>+</b>.</li>';
-      h += '<li><b>Ankunft</b> wählen, deinen Arbeitsort einstellen, <b>Sofort ausführen</b> anhaken, weiter.</li>';
-      h += '<li><b>Neue leere Automation</b>, Aktion <b>Inhalte von URL abrufen</b> hinzufügen.</li>';
-      h += '<li>Als URL einfügen:' + kopierfeld('k-url', remote.stampUrl) + '</li>';
-      h += '<li>Auf den Pfeil neben der URL tippen. <b>Methode: POST</b>.</li>';
-      h += '<li>Unter <b>Header</b> einen neuen Header anlegen. Schlüssel: <code>apikey</code>, Wert:' + kopierfeld('k-key', remote.apiKey) + '</li>';
-      h += '<li><b>Anfragetext: JSON</b>, zwei Textfelder anlegen. Erstes Feld, Schlüssel <code>token</code>, Wert:' + kopierfeld('k-tok', tok) + 'Zweites Feld, Schlüssel <code>aktion</code>, Wert <code>kommen</code>.</li>';
+      h += '<li>App <b>Kurzbefehle</b> öffnen, unten auf <b>Automation</b>, dann oben rechts <b>+</b>. (Nicht „Neuer Kurzbefehl“.)</li>';
+      h += '<li><b>Ankunft</b> wählen, bei „Ort“ die Adresse deiner Arbeit suchen, <b>Sofort ausführen</b> anhaken, weiter.</li>';
+      h += '<li><b>Neue leere Automation</b> wählen. Erscheint ein Feld „Kurzbefehl beschreiben“, oben rechts auf <b>Bearbeiten</b> tippen.</li>';
+      h += '<li>Aktion <b>Inhalte von URL abrufen</b> suchen und hinzufügen. Als URL einfügen:' + kopierfeld('k-url', ziel) + '</li>';
+      h += '<li>Die Aktion aufklappen (Pfeil neben der URL). <b>Methode: POST</b>. Header braucht es keine.</li>';
+      h += '<li><b>Anfragetext: JSON</b>, dann zwei Felder vom Typ <b>Text</b> anlegen. Alles klein schreiben, das iPhone macht den ersten Buchstaben gern groß.<br>Feld 1: Schlüssel <code>token</code>, Wert:' + kopierfeld('k-tok', tok) + 'Feld 2: Schlüssel <code>aktion</code>, Wert <code>kommen</code></li>';
       h += '<li>Fertig. Dann dasselbe noch einmal mit <b>Verlassen</b> statt Ankunft und <code>gehen</code> statt kommen.</li>';
       h += '</ol>';
-      h += '<p class="hinweis">Zum Ausprobieren in der Automation unten rechts auf ▶ tippen: In der Antwort steht „Eingestempelt“, und der Eintrag erscheint hier unter „Heute“. Den Schlüssel gib niemandem; damit lässt sich in deinem Namen stempeln (aber nichts lesen).</p>';
+      h += '<p class="hinweis">Zum Ausprobieren in der Automation unten rechts auf ▶ tippen: In der Antwort steht „Eingestempelt“, und der Eintrag erscheint hier unter „Heute“. Steht dort „Unbekannter Schlüssel“, stimmt der Wert bei token nicht; bei einer Meldung mit „PGRST“ ist ein Feldname falsch geschrieben. Den Schlüssel gib niemandem; damit lässt sich in deinem Namen stempeln (aber nichts lesen).</p>';
       h += '<div class="reihe"><button type="button" class="btn btn-klein btn-gefahr" data-act="token-neu">Neuen Schlüssel erzeugen</button></div>';
     }
     h += '</section>';

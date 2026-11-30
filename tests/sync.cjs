@@ -140,7 +140,7 @@ window.ZE_REMOTE = (function () {
     assert.equal(daten('ich@example.com').token.length, 48);
     await A.tab('einstellungen');
     assert.equal(await A.locator('#k-tok').inputValue(), daten('ich@example.com').token);
-    assert.ok((await A.locator('#k-url').inputValue()).endsWith('/rest/v1/rpc/ze_stempeln'));
+    assert.ok((await A.locator('#k-url').inputValue()).endsWith('/rest/v1/rpc/ze_stempeln?apikey=sb_publishable_test'));
     await A.getByText('Angemeldet als').waitFor();
     if (process.env.SHOTS) await A.screenshot({ path: path.join(process.env.SHOTS, 'kurzbefehle.png'), fullPage: true });
   });

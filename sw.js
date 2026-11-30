@@ -1,5 +1,5 @@
 /* Hält die App offline startbar: erst das Netz fragen, sonst die letzte gespeicherte Fassung nehmen. */
-const CACHE = 'clock-in-4';
+const CACHE = 'clock-in-5';
 const SHELL = ['./', 'index.html', 'icon.svg', 'manifest.webmanifest'];
 
 self.addEventListener('install', (e) => {
